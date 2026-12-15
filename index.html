@@ -390,12 +390,26 @@
         let activePanel = 'members';
         let currentLang = 'vi';
         let isInitialLoadDone = false;
+        let itineraryViewMode = 'primary';
 
         const LANG_META = {
             'vi': { flag: '🇻🇳', label: 'Tiếng Việt' },
             'en': { flag: '🇺🇸', label: 'English' },
             'ja': { flag: '🇯🇵', label: '日本語' },
             'zh-Hans': { flag: '🇨🇳', label: '简体中文' }
+        };
+
+        const CUSTOMS_LANG_META = {
+            'en': { flag: '🇺🇸', name: 'English' },
+            'ja': { flag: '🇯🇵', name: '日本語' },
+            'zh-Hans': { flag: '🇨🇳', name: '简体中文' },
+            'zh-Hant': { flag: '🇹🇼', name: '繁體中文' },
+            'ko': { flag: '🇰🇷', name: '한국어' },
+            'th': { flag: '🇹🇭', name: 'ภาษาไทย' },
+            'fr': { flag: '🇫🇷', name: 'Français' },
+            'de': { flag: '🇩🇪', name: 'Deutsch' },
+            'es': { flag: '🇪🇸', name: 'Español' },
+            'vi': { flag: '🇻🇳', name: 'Tiếng Việt' }
         };
 
         const I18N = {
@@ -429,6 +443,7 @@
                 emptyHotels: 'Chưa có thông tin khách sạn / nơi ở.', sameRoomPrice: 'Đồng giá (Gộp chung)', roomList: 'Danh sách phòng', roomsUnit: 'phòng', paidBy: 'Trả', membersLabel: 'Thành viên', unassigned: 'Chưa xếp',
                 emptyTransports: 'Chưa có thông tin di chuyển.', roundTrip: 'Khứ hồi', oneWay: '1 chiều', departure: 'Khởi hành', arrival: 'Đến nơi', transit: 'Quá cảnh', nextFlight: 'Chuyến tiếp', pickupCar: 'Nhận xe', returnCar: 'Trả xe', returnLeg: 'Chiều về', returnTransit: 'Quá cảnh về', ticketDetail: 'Chi tiết vé thành viên', samePrice: 'Đồng giá', perTicket: 'Theo vé', baggage: 'Hành lý',
                 emptyItineraries: 'Chưa có hoạt động nào trong lịch trình.', dayPrefix: 'Ngày',
+                itineraryPrimaryView: 'Ngôn ngữ chính', itineraryTranslatedView: 'Chuyển ngữ Hải quan', itineraryCustomsBadge: 'Bản dịch đã lưu', itineraryNoTranslationHint: 'Chưa chuyển ngữ trong ứng dụng', itineraryOriginalLabel: 'Bản gốc',
                 emptyVouchers: 'Chưa có Voucher hoặc Vé tham quan nào.', validDate: 'Hạn/Ngày dùng', codeLabel: 'Mã', payerLabel: 'Người trả', notSelected: 'Chưa chọn',
                 settledUp: 'Đã thanh toán đủ', toReceive: 'Được nhận', toPay: 'Phải trả', unknown: 'Chưa rõ',beneficiary: 'Hưởng', emptyExpenses: 'Chưa có khoản chi tiêu nào.', noteLabel: 'Nội dung', emptyTransfers: 'Chưa có giao dịch chuyển tiền nào.',
                 balanceTitle: 'Bảng Cân Đối Số Dư (Chạm vào tên để xem chi tiết)', transferTitle: 'Giao Dịch Chuyển Tiền Nội Bộ', allExpensesTitle: 'Tất Cả Khoản Chi',
@@ -464,6 +479,7 @@
                 emptyHotels: 'No hotel or stay information yet.', sameRoomPrice: 'Flat Rate (Combined)', roomList: 'Room List', roomsUnit: 'rooms', paidBy: 'Paid', membersLabel: 'Guests', unassigned: 'Unassigned',
                 emptyTransports: 'No transportation details yet.', roundTrip: 'Round-trip', oneWay: 'One-way', departure: 'Departure', arrival: 'Arrival', transit: 'Transit', nextFlight: 'Next', pickupCar: 'Pick-up', returnCar: 'Drop-off', returnLeg: 'Return', returnTransit: 'Return Transit', ticketDetail: 'Member Ticket Details', samePrice: 'Flat rate', perTicket: 'Per ticket', baggage: 'Baggage',
                 emptyItineraries: 'No activities in itinerary yet.', dayPrefix: 'Day',
+                itineraryPrimaryView: 'Primary Language', itineraryTranslatedView: 'Customs Translation', itineraryCustomsBadge: 'Saved Translation', itineraryNoTranslationHint: 'Not translated in app yet', itineraryOriginalLabel: 'Original',
                 emptyVouchers: 'No vouchers or tickets yet.', validDate: 'Valid/Use Date', codeLabel: 'Code', payerLabel: 'Paid by', notSelected: 'Not selected',
                 settledUp: 'Settled up', toReceive: 'Gets back', toPay: 'Owes', unknown: 'N/A', beneficiary: 'Split', emptyExpenses: 'No expenses recorded yet.', noteLabel: 'Note', emptyTransfers: 'No internal money transfers yet.',
                 balanceTitle: 'Balance Sheet (Tap a member for details)', transferTitle: 'Internal Money Transfers', allExpensesTitle: 'All Expenses',
@@ -499,6 +515,7 @@
                 emptyHotels: '宿泊情報がまだありません。', sameRoomPrice: '均一料金 (一括)', roomList: '部屋一覧', roomsUnit: '室', paidBy: '支払', membersLabel: '宿泊者', unassigned: '未割当',
                 emptyTransports: '移動情報がまだありません。', roundTrip: '往復', oneWay: '片道', departure: '出発', arrival: '到着', transit: '乗継', nextFlight: '次便', pickupCar: '貸出', returnCar: '返却', returnLeg: '復路', returnTransit: '復路乗継', ticketDetail: 'メンバー別チケット明細', samePrice: '均一料金', perTicket: '個別料金', baggage: '手荷物',
                 emptyItineraries: 'スケジュールがまだありません。', dayPrefix: '日目',
+                itineraryPrimaryView: 'メイン言語', itineraryTranslatedView: '税関用翻訳', itineraryCustomsBadge: '保存済み翻訳', itineraryNoTranslationHint: 'アプリで未翻訳', itineraryOriginalLabel: '原文',
                 emptyVouchers: 'バウチャーやチケットがありません。', validDate: '有効期限/利用日', codeLabel: 'コード', payerLabel: '支払者', notSelected: '未選択',
                 settledUp: '精算済み', toReceive: '受取予定', toPay: '支払予定', unknown: '未定', beneficiary: '対象', emptyExpenses: '支出データがまだありません。', noteLabel: 'メモ', emptyTransfers: '送金履歴がまだありません。',
                 balanceTitle: '残高バランス表 (名前をタップして詳細表示)', transferTitle: 'メンバー間の送金履歴', allExpensesTitle: 'すべての支出',
@@ -534,6 +551,7 @@
                 emptyHotels: '暂无酒店或住宿信息。', sameRoomPrice: '统一价格 (合并)', roomList: '房间列表', roomsUnit: '间', paidBy: '付款', membersLabel: '入住成员', unassigned: '未分配',
                 emptyTransports: '暂无交通出行信息。', roundTrip: '往返', oneWay: '单程', departure: '出发', arrival: '到达', transit: '中转', nextFlight: '续程', pickupCar: '取车', returnCar: '还车', returnLeg: '返程', returnTransit: '返程中转', ticketDetail: '成员票价明细', samePrice: '统一票价', perTicket: '按票计价', baggage: '行李',
                 emptyItineraries: '暂无行程活动安排。', dayPrefix: '第',
+                itineraryPrimaryView: '主要语言', itineraryTranslatedView: '海关翻译', itineraryCustomsBadge: '已保存翻译', itineraryNoTranslationHint: '应用内暂未翻译', itineraryOriginalLabel: '原文',
                 emptyVouchers: '暂无优惠券或景点门票。', validDate: '有效期/使用日', codeLabel: '兑换码', payerLabel: '付款人', notSelected: '未选择',
                 settledUp: '已结清', toReceive: '应收回', toPay: '需支付', unknown: '未指定', beneficiary: '分摊', emptyExpenses: '暂无费用支出记录。', noteLabel: '备注', emptyTransfers: '暂无内部转账记录。',
                 balanceTitle: '账单余额表 (点击成员姓名查看明细)', transferTitle: '成员间转账记录', allExpensesTitle: '全部支出项目',
@@ -703,6 +721,7 @@
 
         async function fetchTripByShortKey(shortKey) {
             currentRawKey = shortKey;
+            itineraryViewMode = 'primary';
             document.getElementById('keyEntryScreen').classList.add('hidden');
             document.getElementById('tripContent').classList.add('hidden');
             document.getElementById('loadingState').classList.remove('hidden');
@@ -1072,11 +1091,70 @@
             </div>`;
         }
 
+        function escapeHtml(str) {
+            if (str === undefined || str === null) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function switchItineraryViewMode(mode) {
+            itineraryViewMode = mode === 'translated' ? 'translated' : 'primary';
+            if (activePanel === 'itineraries') {
+                const bodyEl = document.getElementById('panelBody');
+                if (bodyEl) bodyEl.innerHTML = renderItinerariesPanel();
+            }
+        }
+
         function renderItinerariesPanel() {
             const items = currentTripData.itineraries || [];
             if (!items.length) {
                 return `<div class="text-center py-12 text-slate-400"><i class="fa-solid fa-calendar-xmark text-3xl mb-2"></i><p>${t('emptyItineraries')}</p></div>`;
             }
+
+            const hasTranslation = items.some(it => it.translatedTitle && String(it.translatedTitle).trim() !== '');
+            const translatedLangCode = currentTripData.itineraryTranslationLanguage || (items.find(it => it.translatedLanguageCode)?.translatedLanguageCode) || '';
+            const customsLangInfo = CUSTOMS_LANG_META[translatedLangCode];
+            const customsLangLabel = customsLangInfo
+                ? `${customsLangInfo.flag} ${customsLangInfo.name}`
+                : (translatedLangCode ? translatedLangCode.toUpperCase() : t('itineraryTranslatedView'));
+
+            if (!hasTranslation && itineraryViewMode === 'translated') {
+                itineraryViewMode = 'primary';
+            }
+
+            const isTranslatedView = hasTranslation && itineraryViewMode === 'translated';
+
+            const viewSwitcherHtml = `
+                <div class="mb-5 p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                    <div class="grid grid-cols-2 gap-1.5 flex-1">
+                        <button type="button" onclick="switchItineraryViewMode('primary')"
+                            class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${!isTranslatedView ? 'bg-white text-emerald-700 shadow-xs ring-1 ring-emerald-200' : 'text-slate-600 hover:text-slate-900'}">
+                            <i class="fa-solid fa-list-ul"></i>
+                            <span>${escapeHtml(t('itineraryPrimaryView'))}</span>
+                        </button>
+                        <button type="button" ${hasTranslation ? `onclick="switchItineraryViewMode('translated')"` : 'disabled'}
+                            class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${isTranslatedView ? 'bg-emerald-600 text-white shadow-xs' : (hasTranslation ? 'text-slate-600 hover:text-slate-900' : 'text-slate-400 opacity-60 cursor-not-allowed')}">
+                            <i class="fa-solid fa-passport"></i>
+                            <span>${hasTranslation ? `${escapeHtml(t('itineraryTranslatedView'))} · ${escapeHtml(customsLangLabel)}` : escapeHtml(t('itineraryTranslatedView'))}</span>
+                        </button>
+                    </div>
+                    ${hasTranslation ? `
+                        <div class="px-3 py-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center justify-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>${escapeHtml(t('itineraryCustomsBadge'))}: ${escapeHtml(customsLangLabel)}</span>
+                        </div>
+                    ` : `
+                        <div class="px-3 py-1 text-[11px] font-medium text-slate-400 flex items-center justify-center gap-1.5 shrink-0">
+                            <i class="fa-regular fa-circle-question"></i>
+                            <span>${escapeHtml(t('itineraryNoTranslationHint'))}</span>
+                        </div>
+                    `}
+                </div>
+            `;
 
             const groups = {};
             items.forEach(item => {
@@ -1088,32 +1166,48 @@
 
             const sortedDays = Object.keys(groups).sort();
 
-            return `<div class="space-y-6">
+            return `${viewSwitcherHtml}<div class="space-y-6">
                 ${sortedDays.map((dayKey, idx) => {
-                    const dayItems = groups[dayKey];
+                    const dayItems = groups[dayKey].slice().sort((a, b) => new Date(a.time || a.date) - new Date(b.time || b.date));
                     const firstDate = dayItems[0]?.time || dayItems[0]?.date;
-                    const dayHeader = currentLang === 'ja'
-                        ? `${idx + 1}${t('dayPrefix')} (${formatDate(firstDate)})`
-                        : (currentLang === 'zh-Hans' ? `${t('dayPrefix')}${idx + 1}天 (${formatDate(firstDate)})` : `${t('dayPrefix')} ${idx + 1} (${formatDate(firstDate)})`);
+                    let dayHeader;
+                    if (isTranslatedView && translatedLangCode) {
+                        try {
+                            const formattedTranslatedDate = new Intl.DateTimeFormat(translatedLangCode, { dateStyle: 'full' }).format(new Date(firstDate));
+                            dayHeader = `${formattedTranslatedDate}`;
+                        } catch (e) {
+                            dayHeader = `Day ${idx + 1} (${formatDate(firstDate)})`;
+                        }
+                    } else {
+                        dayHeader = currentLang === 'ja'
+                            ? `${idx + 1}${t('dayPrefix')} (${formatDate(firstDate)})`
+                            : (currentLang === 'zh-Hans' ? `${t('dayPrefix')}${idx + 1}天 (${formatDate(firstDate)})` : `${t('dayPrefix')} ${idx + 1} (${formatDate(firstDate)})`);
+                    }
                     return `
                         <div class="space-y-3">
-                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-xs">
-                                <i class="fa-solid fa-calendar-day"></i>
-                                <span>${dayHeader}</span>
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl ${isTranslatedView ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'} font-extrabold text-xs">
+                                <i class="fa-solid ${isTranslatedView ? 'fa-plane-arrival' : 'fa-calendar-day'}"></i>
+                                <span>${escapeHtml(dayHeader)}</span>
                             </div>
-                            <div class="relative pl-6 border-l-2 border-emerald-200 space-y-3 ml-2">
+                            <div class="relative pl-6 border-l-2 ${isTranslatedView ? 'border-indigo-200' : 'border-emerald-200'} space-y-3 ml-2">
                                 ${dayItems.map(it => {
                                     const timeObj = new Date(it.time);
                                     const timeStr = isNaN(timeObj.getTime()) ? '' : `${String(timeObj.getHours()).padStart(2,'0')}:${String(timeObj.getMinutes()).padStart(2,'0')}`;
+                                    const displayTitle = isTranslatedView ? (it.translatedTitle || it.title) : it.title;
+                                    const displayLocation = isTranslatedView ? (it.translatedLocation || it.location) : it.location;
+                                    const displayNote = isTranslatedView ? (it.translatedNote || it.note) : it.note;
+                                    const showOriginalRef = isTranslatedView && it.translatedTitle && it.translatedTitle !== it.title;
+
                                     return `
                                         <div class="relative bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs">
-                                            <span class="absolute -left-[31px] top-4 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-4 ring-emerald-50"></span>
+                                            <span class="absolute -left-[31px] top-4 w-3.5 h-3.5 rounded-full ${isTranslatedView ? 'bg-indigo-500 ring-4 ring-indigo-50' : 'bg-emerald-500 ring-4 ring-emerald-50'}"></span>
                                             <div class="flex items-baseline justify-between gap-2">
-                                                <h4 class="font-bold text-sm text-slate-900">${it.title}</h4>
-                                                <span class="font-mono font-extrabold text-xs text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded shrink-0">${timeStr}</span>
+                                                <h4 class="font-bold text-sm text-slate-900">${escapeHtml(displayTitle)}</h4>
+                                                <span class="font-mono font-extrabold text-xs ${isTranslatedView ? 'text-indigo-700 bg-indigo-50' : 'text-emerald-700 bg-emerald-50'} px-2 py-0.5 rounded shrink-0">${escapeHtml(timeStr)}</span>
                                             </div>
-                                            ${it.location ? `<div class="text-xs text-red-600 font-medium mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${it.location}</div>` : ''}
-                                            ${it.note ? `<div class="text-xs text-slate-500 italic mt-1">📝 ${it.note}</div>` : ''}
+                                            ${showOriginalRef ? `<div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(t('itineraryOriginalLabel'))}: ${escapeHtml(it.title)}</div>` : ''}
+                                            ${displayLocation ? `<div class="text-xs text-red-600 font-medium mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(displayLocation)}</div>` : ''}
+                                            ${displayNote ? `<div class="text-xs text-slate-500 italic mt-1">📝 ${escapeHtml(displayNote)}</div>` : ''}
                                         </div>
                                     `;
                                 }).join('')}
