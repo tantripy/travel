@@ -69,8 +69,11 @@
     <!-- ===================================================== -->
     <!-- POPUP CHỌN NGÔN NGỮ KHI MỞ WEB                         -->
     <!-- ===================================================== -->
-    <div id="languagePopupModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 transition-opacity">
-        <div class="w-full max-w-md ios-card rounded-[32px] p-7 sm:p-8 text-center border border-white/80 shadow-2xl">
+    <div id="languagePopupModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-md flex items-center justify-center p-4 transition-opacity" onclick="if (event.target === this) closeLanguagePopup()">
+        <div class="w-full max-w-md ios-card rounded-[32px] p-7 sm:p-8 text-center border border-white/80 shadow-2xl relative">
+            <button onclick="closeLanguagePopup()" aria-label="Close" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
             <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-white text-2xl mx-auto mb-4 shadow-lg shadow-blue-500/30">
                 <i class="fa-solid fa-earth-asia"></i>
             </div>
@@ -121,6 +124,7 @@
                 <button onclick="openLanguagePopup()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center gap-1.5 transition" title="Change Language">
                     <span id="navLangFlag" class="text-sm">🇻🇳</span>
                     <span id="navLangLabel" class="hidden sm:inline">Tiếng Việt</span>
+                    <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
                 </button>
                 <button onclick="showKeyEntryGate()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs flex items-center gap-1.5 transition">
                     <i class="fa-solid fa-key text-blue-600"></i>
@@ -370,10 +374,9 @@
 
     <script>
         const PROXY_API_URL = "";
-        const _0xK = [110,120,43,110,123,122,110,39,28,19,0,125,5,14,1,61,31,5,115,47,44,8,5,124,28,100,60,58,47,16,14,56,28,101,127,39,57,16,3,115,121,14,18,56,121,126,115,51,100,62,60,9,16,12,48,2,26,7,63,100];
-        const _0xB = [124,43,46,122,47,121,126,126,44,44,46,127,46,123,124,122,127,121,124,46,41,47,124,46];
-        const _0xU = [34,62,62,58,57,112,101,101,43,58,35,100,32,57,37,36,40,35,36,100,35,37,101,60,121,101,40];
-        const _0xD = (arr) => arr.map(c => String.fromCharCode(c ^ 0x4A)).join('');
+        const FIREBASE_PROJECT_ID = "travelwithfriend";
+        const FIREBASE_API_KEY = "AIzaSyD4TOtBCNlw3OyQDkDO7xGRbRS3t8698ug";
+        const FIRESTORE_COLLECTION = "shared_trips";
 
         document.addEventListener('contextmenu', (e) => e.preventDefault());
         document.addEventListener('keydown', (e) => {
@@ -546,8 +549,13 @@
             document.getElementById('languagePopupModal').classList.remove('hidden');
         }
 
+        function closeLanguagePopup() {
+            document.getElementById('languagePopupModal').classList.add('hidden');
+        }
+
         function selectLanguage(lang) {
             currentLang = I18N[lang] ? lang : 'vi';
+            try { localStorage.setItem('twf_lang', currentLang); } catch (e) {}
             document.documentElement.lang = currentLang;
             document.getElementById('languagePopupModal').classList.add('hidden');
             applyStaticTranslations();
@@ -652,7 +660,14 @@
         });
 
         window.addEventListener('DOMContentLoaded', () => {
-            openLanguagePopup();
+            let initialLang = 'vi';
+            try {
+                const savedLang = localStorage.getItem('twf_lang');
+                if (savedLang && I18N[savedLang]) {
+                    initialLang = savedLang;
+                }
+            } catch (e) {}
+            selectLanguage(initialLang);
         });
 
         function showKeyEntryGate(errorMessage = null) {
@@ -707,49 +722,23 @@
                     return;
                 }
 
-                const baseUrl = _0xD(_0xU);
-                const masterKey = _0xD(_0xK);
-                const masterBinId = _0xD(_0xB);
-                let targetBinId = null;
+                const firestoreUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/${encodeURIComponent(FIRESTORE_COLLECTION)}/${encodeURIComponent(shortKey)}?key=${encodeURIComponent(FIREBASE_API_KEY)}`;
+                const response = await fetch(firestoreUrl, { method: 'GET' });
 
-                if (/^[0-9A-F]{24}$/i.test(shortKey)) {
-                    targetBinId = shortKey.toLowerCase();
-                } else {
-                    const indexResp = await fetch(`${baseUrl}/${masterBinId}/latest`, {
-                        method: 'GET',
-                        headers: {
-                            'X-Master-Key': masterKey,
-                            'X-Bin-Meta': 'false'
-                        }
-                    });
-
-                    if (!indexResp.ok) {
-                        throw new Error(t('errIndexConn'));
-                    }
-
-                    const indexData = await indexResp.json();
-                    const indexMap = indexData.record ? indexData.record : indexData;
-                    targetBinId = indexMap[shortKey];
-
-                    if (!targetBinId) {
-                        throw new Error(`${t('errNotFound')} "${shortKey}".`);
-                    }
+                if (response.status === 404) {
+                    throw new Error(`${t('errNotFound')} "${shortKey}".`);
                 }
-
-                const response = await fetch(`${baseUrl}/${targetBinId}/latest`, {
-                    method: 'GET',
-                    headers: {
-                        'X-Master-Key': masterKey,
-                        'X-Bin-Meta': 'false'
-                    }
-                });
-
                 if (!response.ok) {
                     throw new Error(`${t('errLoadFail')} (${response.status}).`);
                 }
 
-                const data = await response.json();
-                currentTripData = data.record ? data.record : data;
+                const doc = await response.json();
+                const payloadStr = doc?.fields?.payloadJson?.stringValue;
+                if (!payloadStr) {
+                    throw new Error(t('errInvalid'));
+                }
+
+                currentTripData = JSON.parse(payloadStr);
                 renderTripOverview(shortKey);
             } catch (err) {
                 showKeyEntryGate(err.message || t('errInvalid'));
