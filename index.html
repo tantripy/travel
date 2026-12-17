@@ -232,7 +232,7 @@
             </div>
         </div>
 
-        <!-- 6 Feature Cards Grid -->
+        <!-- 7 Feature Cards Grid -->
         <div id="featureGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
             
             <!-- 1. Thành Viên -->
@@ -324,6 +324,20 @@
                 </div>
             </button>
 
+            <!-- 7. Checklist Hành Lý -->
+            <button onclick="openPanel('packing', true)" id="card-packing" class="card-hover text-left rounded-2xl p-4 h-36 flex flex-col justify-between bg-gradient-to-br from-indigo-100/95 via-indigo-50/60 to-white border-2 border-indigo-400/50 shadow-sm shadow-indigo-500/10">
+                <div class="flex items-center justify-between w-full">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-600 flex items-center justify-center">
+                        <i class="fa-solid fa-list-check text-sm"></i>
+                    </div>
+                    <span id="badge-packing" class="text-[10px] font-extrabold text-indigo-700 bg-indigo-200/75 px-2 py-0.5 rounded-full">0%</span>
+                </div>
+                <div>
+                    <div id="cardTitle-packing" class="font-extrabold text-sm text-slate-800 truncate">Checklist</div>
+                    <div id="count-packing" class="text-xs font-medium text-slate-500 mt-0.5 truncate">0 vật dụng</div>
+                </div>
+            </button>
+
         </div>
 
         <!-- Active Detail Panel Display -->
@@ -391,6 +405,7 @@
         let currentLang = 'vi';
         let isInitialLoadDone = false;
         let itineraryViewMode = 'primary';
+        let packingFilter = 'all';
 
         const LANG_META = {
             'vi': { flag: '🇻🇳', label: 'Tiếng Việt' },
@@ -430,15 +445,20 @@
                 groupTravel: 'Du lịch nhóm', gathering: 'Tụ tập / Ăn uống',
                 codePrefix: 'Mã', exportedAt: 'Xuất lúc',
                 cardMembers: 'Thành Viên', cardHotels: 'Nơi Ở', cardTransports: 'Di Chuyển',
-                cardItineraries: 'Lịch Trình', cardVouchers: 'Voucher & Vé', cardExpenses: 'Quản Lý Chi Tiêu',
+                cardItineraries: 'Lịch Trình', cardVouchers: 'Voucher & Vé', cardExpenses: 'Quản Lý Chi Tiêu', cardPacking: 'Checklist',
                 unitMembers: 'người', unitHotels: 'địa điểm', unitTransports: 'lượt',
-                unitItineraries: 'hoạt động', unitVouchers: 'mã lưu trữ', unitExpenses: 'khoản giao dịch',
+                unitItineraries: 'hoạt động', unitVouchers: 'mã lưu trữ', unitExpenses: 'khoản giao dịch', unitPacking: 'vật dụng',
                 pTitleMembers: 'Danh Sách Thành Viên', pSubMembers: 'thành viên trong chuyến đi',
                 pTitleHotels: 'Nơi Ở & Phân Phòng', pSubHotels: 'địa điểm lưu trú',
                 pTitleTransports: 'Lịch Trình Di Chuyển', pSubTransports: 'Vé máy bay, tàu xe, quá cảnh & thuê xe',
                 pTitleItineraries: 'Lịch Trình Hoạt Động', pSubItineraries: 'Chi tiết các điểm đến theo từng ngày',
                 pTitleVouchers: 'Voucher & Vé Tham Quan', pSubVouchers: 'Mã kích hoạt, vé sự kiện và phân bổ chi phí',
                 pTitleExpenses: 'Quản Lý Chi Tiêu & Công Nợ', pSubExpenses: 'Tổng hợp đồng bộ tự động, nhập tay, chuyển tiền & số dư',
+                pTitlePacking: 'Checklist Hành Lý', pSubPacking: 'Danh sách vật dụng cần chuẩn bị & phân công mang theo',
+                emptyPacking: 'Chưa có vật dụng nào trong Checklist.', emptyPackingFiltered: 'Không có vật dụng nào phù hợp bộ lọc hiện tại.',
+                packingProgress: 'Tiến độ chuẩn bị', packingPacked: 'Đã chuẩn bị', packingUnpacked: 'Chưa chuẩn bị',
+                packingAll: 'Tất cả', packingShared: 'Đồ chung', packingPersonal: 'Cá nhân', packingAssigned: 'Phụ trách',
+                catDocuments: 'Giấy tờ', catClothing: 'Quần áo', catTech: 'Công nghệ', catHealth: 'Thuốc & Y tế', catToiletries: 'Đồ cá nhân', catOther: 'Khác',
                 emptyMembers: 'Chưa có thành viên nào.', birthday: 'Sinh nhật', passportId: 'Hộ chiếu/CCCD', expiry: 'Hạn',
                 emptyHotels: 'Chưa có thông tin khách sạn / nơi ở.', sameRoomPrice: 'Đồng giá (Gộp chung)', roomList: 'Danh sách phòng', roomsUnit: 'phòng', paidBy: 'Trả', membersLabel: 'Thành viên', unassigned: 'Chưa xếp',
                 emptyTransports: 'Chưa có thông tin di chuyển.', roundTrip: 'Khứ hồi', oneWay: '1 chiều', departure: 'Khởi hành', arrival: 'Đến nơi', transit: 'Quá cảnh', nextFlight: 'Chuyến tiếp', pickupCar: 'Nhận xe', returnCar: 'Trả xe', returnLeg: 'Chiều về', returnTransit: 'Quá cảnh về', ticketDetail: 'Chi tiết vé thành viên', samePrice: 'Đồng giá', perTicket: 'Theo vé', baggage: 'Hành lý',
@@ -466,15 +486,20 @@
                 groupTravel: 'Group Trip', gathering: 'Gathering / Dining',
                 codePrefix: 'Code', exportedAt: 'Updated',
                 cardMembers: 'Members', cardHotels: 'Stays', cardTransports: 'Transport',
-                cardItineraries: 'Itinerary', cardVouchers: 'Vouchers', cardExpenses: 'Expenses',
+                cardItineraries: 'Itinerary', cardVouchers: 'Vouchers', cardExpenses: 'Expenses', cardPacking: 'Checklist',
                 unitMembers: 'members', unitHotels: 'places', unitTransports: 'trips',
-                unitItineraries: 'activities', unitVouchers: 'saved codes', unitExpenses: 'transactions',
+                unitItineraries: 'activities', unitVouchers: 'saved codes', unitExpenses: 'transactions', unitPacking: 'items',
                 pTitleMembers: 'Member List', pSubMembers: 'members in this trip',
                 pTitleHotels: 'Stays & Rooms', pSubHotels: 'accommodations',
                 pTitleTransports: 'Transportation', pSubTransports: 'Flights, trains, transits & vehicle rentals',
                 pTitleItineraries: 'Activity Itinerary', pSubItineraries: 'Day-by-day destination schedule',
                 pTitleVouchers: 'Vouchers & Tickets', pSubVouchers: 'Promo codes, attraction tickets & cost split',
                 pTitleExpenses: 'Expenses & Balances', pSubExpenses: 'Auto-synced items, manual bills, transfers & balances',
+                pTitlePacking: 'Packing Checklist', pSubPacking: 'Personal & shared items to prepare for the trip',
+                emptyPacking: 'No items in the checklist yet.', emptyPackingFiltered: 'No items match the current filter.',
+                packingProgress: 'Packing Progress', packingPacked: 'Packed', packingUnpacked: 'Remaining',
+                packingAll: 'All', packingShared: 'Shared', packingPersonal: 'Personal', packingAssigned: 'Assigned',
+                catDocuments: 'Documents', catClothing: 'Clothing', catTech: 'Tech', catHealth: 'Health & Meds', catToiletries: 'Toiletries', catOther: 'Other',
                 emptyMembers: 'No members yet.', birthday: 'Birthday', passportId: 'Passport/ID', expiry: 'Exp',
                 emptyHotels: 'No hotel or stay information yet.', sameRoomPrice: 'Flat Rate (Combined)', roomList: 'Room List', roomsUnit: 'rooms', paidBy: 'Paid', membersLabel: 'Guests', unassigned: 'Unassigned',
                 emptyTransports: 'No transportation details yet.', roundTrip: 'Round-trip', oneWay: 'One-way', departure: 'Departure', arrival: 'Arrival', transit: 'Transit', nextFlight: 'Next', pickupCar: 'Pick-up', returnCar: 'Drop-off', returnLeg: 'Return', returnTransit: 'Return Transit', ticketDetail: 'Member Ticket Details', samePrice: 'Flat rate', perTicket: 'Per ticket', baggage: 'Baggage',
@@ -502,15 +527,20 @@
                 groupTravel: 'グループ旅行', gathering: '集まり・食事会',
                 codePrefix: 'コード', exportedAt: '更新日時',
                 cardMembers: 'メンバー', cardHotels: '宿泊先', cardTransports: '移動・交通',
-                cardItineraries: 'スケジュール', cardVouchers: 'バウチャー・券', cardExpenses: '費用・精算',
+                cardItineraries: 'スケジュール', cardVouchers: 'バウチャー・券', cardExpenses: '費用・精算', cardPacking: '持ち物',
                 unitMembers: '名', unitHotels: 'ヶ所', unitTransports: '件',
-                unitItineraries: '件の予定', unitVouchers: '件のコード', unitExpenses: '件の取引',
+                unitItineraries: '件の予定', unitVouchers: '件のコード', unitExpenses: '件の取引', unitPacking: '点',
                 pTitleMembers: 'メンバー一覧', pSubMembers: '名が参加中',
                 pTitleHotels: '宿泊先・部屋割り', pSubHotels: 'ヶ所の宿泊施設',
                 pTitleTransports: '交通・移動スケジュール', pSubTransports: '航空券、列車、乗り継ぎ、レンタカー',
                 pTitleItineraries: '日別スケジュール', pSubItineraries: '日ごとの訪問先と予定の詳細',
                 pTitleVouchers: 'バウチャー & チケット', pSubVouchers: '引換コード、入場券と費用分担',
                 pTitleExpenses: '費用管理 & 精算バランス', pSubExpenses: '自動同期、手入力の支出、送金、残高照会',
+                pTitlePacking: '持ち物チェックリスト', pSubPacking: '個人・共用アイテムの準備状況と担当一覧',
+                emptyPacking: '持ち物リストはまだ登録されていません。', emptyPackingFiltered: '条件に一致するアイテムはありません。',
+                packingProgress: '準備の進捗', packingPacked: '準備済', packingUnpacked: '未準備',
+                packingAll: 'すべて', packingShared: '共用', packingPersonal: '個人', packingAssigned: '担当',
+                catDocuments: '書類・貴重品', catClothing: '衣類', catTech: '電子機器', catHealth: '薬・衛生', catToiletries: '日用品', catOther: 'その他',
                 emptyMembers: 'メンバーが登録されていません。', birthday: '誕生日', passportId: 'パスポート/ID', expiry: '期限',
                 emptyHotels: '宿泊情報がまだありません。', sameRoomPrice: '均一料金 (一括)', roomList: '部屋一覧', roomsUnit: '室', paidBy: '支払', membersLabel: '宿泊者', unassigned: '未割当',
                 emptyTransports: '移動情報がまだありません。', roundTrip: '往復', oneWay: '片道', departure: '出発', arrival: '到着', transit: '乗継', nextFlight: '次便', pickupCar: '貸出', returnCar: '返却', returnLeg: '復路', returnTransit: '復路乗継', ticketDetail: 'メンバー別チケット明細', samePrice: '均一料金', perTicket: '個別料金', baggage: '手荷物',
@@ -538,15 +568,20 @@
                 groupTravel: '团队旅行', gathering: '聚会 / 聚餐',
                 codePrefix: '分享码', exportedAt: '更新于',
                 cardMembers: '同行成员', cardHotels: '酒店住宿', cardTransports: '交通出行',
-                cardItineraries: '行程安排', cardVouchers: '票券 & 优惠码', cardExpenses: '费用与账单',
+                cardItineraries: '行程安排', cardVouchers: '票券 & 优惠码', cardExpenses: '费用与账单', cardPacking: '行李清单',
                 unitMembers: '人', unitHotels: '处地点', unitTransports: '次出行',
-                unitItineraries: '项活动', unitVouchers: '张票券', unitExpenses: '笔交易',
+                unitItineraries: '项活动', unitVouchers: '张票券', unitExpenses: '笔交易', unitPacking: '件物品',
                 pTitleMembers: '成员列表', pSubMembers: '位同行成员',
                 pTitleHotels: '住宿与房间分配', pSubHotels: '处住宿地点',
                 pTitleTransports: '交通出行安排', pSubTransports: '机票、火车、中转及租车信息',
                 pTitleItineraries: '每日行程活动', pSubItineraries: '按天排列的景点与活动详情',
                 pTitleVouchers: '票券与景点门票', pSubVouchers: '兑换码、活动门票及费用分摊',
                 pTitleExpenses: '费用管理与账单结算', pSubExpenses: '自动同步、手动记账、内部转账及余额平衡',
+                pTitlePacking: '行李与物品清单', pSubPacking: '个人与团队共用物品的准备进度与分工',
+                emptyPacking: '行李清单中暂无物品。', emptyPackingFiltered: '没有符合当前筛选条件的物品。',
+                packingProgress: '准备进度', packingPacked: '已备妥', packingUnpacked: '待准备',
+                packingAll: '全部', packingShared: '团队共用', packingPersonal: '个人物品', packingAssigned: '负责',
+                catDocuments: '证件文件', catClothing: '衣物', catTech: '数码配件', catHealth: '药品医疗', catToiletries: '洗漱个护', catOther: '其他',
                 emptyMembers: '暂无成员信息。', birthday: '生日', passportId: '护照/证件号', expiry: '有效期',
                 emptyHotels: '暂无酒店或住宿信息。', sameRoomPrice: '统一价格 (合并)', roomList: '房间列表', roomsUnit: '间', paidBy: '付款', membersLabel: '入住成员', unassigned: '未分配',
                 emptyTransports: '暂无交通出行信息。', roundTrip: '往返', oneWay: '单程', departure: '出发', arrival: '到达', transit: '中转', nextFlight: '续程', pickupCar: '取车', returnCar: '还车', returnLeg: '返程', returnTransit: '返程中转', ticketDetail: '成员票价明细', samePrice: '统一票价', perTicket: '按票计价', baggage: '行李',
@@ -608,6 +643,7 @@
             document.getElementById('cardTitle-itineraries').innerText = t('cardItineraries');
             document.getElementById('cardTitle-vouchers').innerText = t('cardVouchers');
             document.getElementById('cardTitle-expenses').innerText = t('cardExpenses');
+            document.getElementById('cardTitle-packing').innerText = t('cardPacking');
             document.getElementById('modalMemberSub').innerText = t('modalSub');
         }
 
@@ -722,6 +758,7 @@
         async function fetchTripByShortKey(shortKey) {
             currentRawKey = shortKey;
             itineraryViewMode = 'primary';
+            packingFilter = 'all';
             document.getElementById('keyEntryScreen').classList.add('hidden');
             document.getElementById('tripContent').classList.add('hidden');
             document.getElementById('loadingState').classList.remove('hidden');
@@ -803,6 +840,10 @@
             const itinerariesCount = (trip.itineraries || []).length;
             const vouchersCount = (trip.vouchers || []).length;
             const expensesCount = ((trip.expenses && trip.expenses.unifiedExpenses) || []).length;
+            const packingList = trip.packingItems || [];
+            const packingCount = packingList.length;
+            const packingPackedCount = packingList.filter(item => item.isPacked).length;
+            const packingPercent = packingCount > 0 ? Math.round((packingPackedCount / packingCount) * 100) : 0;
 
             document.getElementById('count-members').innerText = `${membersCount} ${t('unitMembers')}`;
             document.getElementById('count-hotels').innerText = `${hotelsCount} ${t('unitHotels')}`;
@@ -810,6 +851,13 @@
             document.getElementById('count-itineraries').innerText = `${itinerariesCount} ${t('unitItineraries')}`;
             document.getElementById('count-vouchers').innerText = `${vouchersCount} ${t('unitVouchers')}`;
             document.getElementById('count-expenses').innerText = `${expensesCount} ${t('unitExpenses')}`;
+            document.getElementById('count-packing').innerText = packingCount > 0
+                ? `${packingPackedCount}/${packingCount} ${t('unitPacking')}`
+                : `0 ${t('unitPacking')}`;
+            const packingBadgeEl = document.getElementById('badge-packing');
+            if (packingBadgeEl) {
+                packingBadgeEl.innerText = `${packingPercent}%`;
+            }
 
             openPanel(panelToOpen);
         }
@@ -821,7 +869,8 @@
                 transports: 'ring-purple-500',
                 itineraries: 'ring-emerald-500',
                 vouchers: 'ring-pink-500',
-                expenses: 'ring-teal-500'
+                expenses: 'ring-teal-500',
+                packing: 'ring-indigo-500'
             };
             const allRings = Object.values(ringMap);
             Object.keys(ringMap).forEach(c => {
@@ -879,6 +928,12 @@
                 titleEl.innerText = t('pTitleExpenses');
                 subEl.innerText = t('pSubExpenses');
                 bodyEl.innerHTML = renderExpensesPanel();
+            } else if (panelName === 'packing') {
+                iconEl.className = "w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm bg-indigo-600 shadow-xs";
+                iconEl.innerHTML = '<i class="fa-solid fa-list-check"></i>';
+                titleEl.innerText = t('pTitlePacking');
+                subEl.innerText = t('pSubPacking');
+                bodyEl.innerHTML = renderPackingPanel();
             }
 
             if (shouldScroll) {
@@ -1367,6 +1422,254 @@
                     <div>
                         <h3 class="font-bold text-sm text-slate-800 mb-2.5"><i class="fa-solid fa-receipt text-orange-500 mr-1.5"></i>${t('allExpensesTitle')} (${unified.length})</h3>
                         <div class="space-y-2.5">${unifiedHtml}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const PACKING_CATEGORIES = [
+            {
+                key: 'Giấy tờ',
+                i18nKey: 'catDocuments',
+                icon: 'fa-file-lines',
+                badgeClass: 'bg-blue-100 text-blue-700',
+                iconBg: 'bg-blue-500',
+                borderClass: 'border-blue-100',
+                headerBg: 'from-blue-50/70 to-white'
+            },
+            {
+                key: 'Quần áo',
+                i18nKey: 'catClothing',
+                icon: 'fa-shirt',
+                badgeClass: 'bg-orange-100 text-orange-700',
+                iconBg: 'bg-orange-500',
+                borderClass: 'border-orange-100',
+                headerBg: 'from-orange-50/70 to-white'
+            },
+            {
+                key: 'Công nghệ',
+                i18nKey: 'catTech',
+                icon: 'fa-bolt',
+                badgeClass: 'bg-purple-100 text-purple-700',
+                iconBg: 'bg-purple-500',
+                borderClass: 'border-purple-100',
+                headerBg: 'from-purple-50/70 to-white'
+            },
+            {
+                key: 'Thuốc & Y tế',
+                i18nKey: 'catHealth',
+                icon: 'fa-kit-medical',
+                badgeClass: 'bg-rose-100 text-rose-700',
+                iconBg: 'bg-rose-500',
+                borderClass: 'border-rose-100',
+                headerBg: 'from-rose-50/70 to-white'
+            },
+            {
+                key: 'Đồ cá nhân',
+                i18nKey: 'catToiletries',
+                icon: 'fa-droplet',
+                badgeClass: 'bg-teal-100 text-teal-700',
+                iconBg: 'bg-teal-500',
+                borderClass: 'border-teal-100',
+                headerBg: 'from-teal-50/70 to-white'
+            },
+            {
+                key: 'Khác',
+                i18nKey: 'catOther',
+                icon: 'fa-suitcase',
+                badgeClass: 'bg-indigo-100 text-indigo-700',
+                iconBg: 'bg-indigo-500',
+                borderClass: 'border-indigo-100',
+                headerBg: 'from-indigo-50/70 to-white'
+            }
+        ];
+
+        function normalizePackingCategory(raw) {
+            const str = String(raw || '').trim();
+            const exact = PACKING_CATEGORIES.find(c => c.key === str);
+            if (exact) return exact.key;
+            const lower = str.toLowerCase();
+            if (lower.includes('giấy') || lower.includes('doc') || lower.includes('passport') || lower.includes('hộ chiếu')) return 'Giấy tờ';
+            if (lower.includes('quần') || lower.includes('áo') || lower.includes('cloth') || lower.includes('giày')) return 'Quần áo';
+            if (lower.includes('công nghệ') || lower.includes('tech') || lower.includes('sạc') || lower.includes('điện')) return 'Công nghệ';
+            if (lower.includes('thuốc') || lower.includes('y tế') || lower.includes('health') || lower.includes('med')) return 'Thuốc & Y tế';
+            if (lower.includes('cá nhân') || lower.includes('toilet') || lower.includes('vệ sinh') || lower.includes('mỹ phẩm')) return 'Đồ cá nhân';
+            return 'Khác';
+        }
+
+        function setPackingFilter(filter) {
+            packingFilter = filter || 'all';
+            if (activePanel === 'packing') {
+                const bodyEl = document.getElementById('panelBody');
+                if (bodyEl) bodyEl.innerHTML = renderPackingPanel();
+            }
+        }
+
+        function renderPackingPanel() {
+            const items = (currentTripData.packingItems || []).slice().sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+            if (!items.length) {
+                return `<div class="text-center py-12 text-slate-400"><i class="fa-solid fa-suitcase-rolling text-3xl mb-2"></i><p>${escapeHtml(t('emptyPacking'))}</p></div>`;
+            }
+
+            const total = items.length;
+            const packedCount = items.filter(i => i.isPacked).length;
+            const unpackedCount = total - packedCount;
+            const sharedCount = items.filter(i => i.isShared).length;
+            const personalCount = total - sharedCount;
+            const percent = Math.round((packedCount / total) * 100);
+
+            const filteredItems = items.filter(item => {
+                if (packingFilter === 'unpacked') return !item.isPacked;
+                if (packingFilter === 'packed') return !!item.isPacked;
+                if (packingFilter === 'shared') return !!item.isShared;
+                if (packingFilter === 'personal') return !item.isShared;
+                return true;
+            });
+
+            const filters = [
+                { id: 'all', label: t('packingAll'), count: total },
+                { id: 'unpacked', label: t('packingUnpacked'), count: unpackedCount },
+                { id: 'packed', label: t('packingPacked'), count: packedCount },
+                { id: 'shared', label: t('packingShared'), count: sharedCount },
+                { id: 'personal', label: t('packingPersonal'), count: personalCount }
+            ];
+
+            const progressHtml = `
+                <div class="rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/70 via-white to-violet-50/40 p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm shadow-xs">
+                                <i class="fa-solid fa-suitcase-rolling"></i>
+                            </span>
+                            <div>
+                                <div class="text-xs font-bold text-slate-500">${escapeHtml(t('packingProgress'))}</div>
+                                <div class="text-base font-extrabold text-slate-900">
+                                    ${packedCount}/${total} <span class="text-xs font-semibold text-slate-500">${escapeHtml(t('unitPacking'))}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-extrabold ${percent === 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-100 text-indigo-700'}">
+                                ${percent === 100 ? '<i class="fa-solid fa-circle-check mr-1.5"></i>' : ''}${percent}%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-indigo-100 overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-300 ${percent === 100 ? 'bg-gradient-to-r from-emerald-500 to-teal-500' : 'bg-gradient-to-r from-indigo-600 to-violet-500'}" style="width: ${percent}%"></div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">
+                            <i class="fa-solid fa-check mr-1"></i>${escapeHtml(t('packingPacked'))}: ${packedCount}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200/70">
+                            <i class="fa-regular fa-clock mr-1"></i>${escapeHtml(t('packingUnpacked'))}: ${unpackedCount}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-100">
+                            <i class="fa-solid fa-users mr-1"></i>${escapeHtml(t('packingShared'))}: ${sharedCount}
+                        </span>
+                    </div>
+                </div>
+            `;
+
+            const filterBarHtml = `
+                <div class="flex flex-wrap gap-2">
+                    ${filters.map(f => {
+                        const isActive = packingFilter === f.id;
+                        return `
+                            <button type="button" onclick="setPackingFilter('${f.id}')"
+                                class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 border ${isActive ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-700'}">
+                                <span>${escapeHtml(f.label)}</span>
+                                <span class="px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}">${f.count}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            if (!filteredItems.length) {
+                return `
+                    <div class="space-y-5">
+                        ${progressHtml}
+                        ${filterBarHtml}
+                        <div class="text-center py-10 text-slate-400">
+                            <i class="fa-solid fa-filter-circle-xmark text-2xl mb-2"></i>
+                            <p class="text-sm">${escapeHtml(t('emptyPackingFiltered'))}</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const grouped = {};
+            filteredItems.forEach(item => {
+                const catKey = normalizePackingCategory(item.category);
+                if (!grouped[catKey]) grouped[catKey] = [];
+                grouped[catKey].push(item);
+            });
+
+            const sectionsHtml = PACKING_CATEGORIES
+                .filter(cat => grouped[cat.key] && grouped[cat.key].length)
+                .map(cat => {
+                    const catItems = grouped[cat.key];
+                    const catPacked = catItems.filter(i => i.isPacked).length;
+
+                    return `
+                        <div class="rounded-2xl border ${cat.borderClass} bg-gradient-to-br ${cat.headerBg} p-4 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg ${cat.iconBg} text-white flex items-center justify-center text-xs shadow-2xs">
+                                        <i class="fa-solid ${cat.icon}"></i>
+                                    </span>
+                                    <h3 class="font-extrabold text-sm text-slate-800">${escapeHtml(t(cat.i18nKey))}</h3>
+                                </div>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${cat.badgeClass}">
+                                    ${catPacked}/${catItems.length}
+                                </span>
+                            </div>
+
+                            <div class="space-y-2">
+                                ${catItems.map(item => {
+                                    const qty = Number(item.quantity) || 1;
+                                    return `
+                                        <div class="p-3 rounded-xl bg-white border ${item.isPacked ? 'border-emerald-100 bg-emerald-50/20' : 'border-slate-200/80'} flex items-start justify-between gap-3">
+                                            <div class="flex items-start gap-2.5 min-w-0">
+                                                <div class="mt-0.5 shrink-0 text-base ${item.isPacked ? 'text-emerald-500' : 'text-slate-300'}">
+                                                    <i class="${item.isPacked ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'}"></i>
+                                                </div>
+                                                <div class="min-w-0 space-y-1">
+                                                    <div class="flex items-center gap-2 flex-wrap">
+                                                        <span class="font-bold text-sm ${item.isPacked ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(item.title)}</span>
+                                                        ${qty > 1 ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-mono font-extrabold text-[11px]">×${qty}</span>` : ''}
+                                                    </div>
+                                                    ${item.note ? `<div class="text-xs text-slate-500 italic"><i class="fa-regular fa-note-sticky mr-1 text-slate-400"></i>${escapeHtml(item.note)}</div>` : ''}
+                                                    <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+                                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${item.isShared ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">
+                                                            <i class="fa-solid ${item.isShared ? 'fa-users' : 'fa-user'} mr-1 text-[9px]"></i>${escapeHtml(item.isShared ? t('packingShared') : t('packingPersonal'))}
+                                                        </span>
+                                                        ${item.assignedMember ? `
+                                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">
+                                                                <i class="fa-solid fa-user-check mr-1 text-[9px]"></i>${escapeHtml(t('packingAssigned'))}: ${escapeHtml(item.assignedMember)}
+                                                            </span>
+                                                        ` : ''}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${item.isPacked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                                                ${escapeHtml(item.isPacked ? t('packingPacked') : t('packingUnpacked'))}
+                                            </span>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            return `
+                <div class="space-y-5">
+                    ${progressHtml}
+                    ${filterBarHtml}
+                    <div class="space-y-4">
+                        ${sectionsHtml}
                     </div>
                 </div>
             `;
